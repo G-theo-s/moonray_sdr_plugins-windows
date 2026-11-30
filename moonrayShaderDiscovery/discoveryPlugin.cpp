@@ -3,6 +3,7 @@
 
 #include "discoveryPlugin.h"
 
+#include "pxr/base/arch/fileSystem.h"
 #include "pxr/base/tf/diagnostic.h"
 #include "pxr/base/tf/fileUtils.h"
 #include "pxr/base/tf/stringUtils.h"
@@ -67,7 +68,7 @@ MoonrayDiscoveryPlugin::MoonrayDiscoveryPlugin()
 {
     const char* env = std::getenv("MOONRAY_CLASS_PATH");
     if (env) {
-        _searchPaths = TfStringSplit(env, ":");
+        _searchPaths = TfStringSplit(env, ARCH_PATH_LIST_SEP); // ";" on Windows, ":" elsewhere
     }
 }
 

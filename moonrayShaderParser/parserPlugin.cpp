@@ -411,7 +411,11 @@ MoonrayParserPlugin::ParseShaderNode(
                                     discoveryResult.identifier,
                                     discoveryResult.version,
                                     discoveryResult.name,
+#if PXR_VERSION >= 2605
                                     discoveryResult.function,
+#else
+                                    discoveryResult.family,   // renamed 'function' in USD 26.05 (Houdini 21 = 25.05)
+#endif
                                     getNodeContext(definition),
                                     _tokens->sourceType,
                                     discoveryResult.uri,
