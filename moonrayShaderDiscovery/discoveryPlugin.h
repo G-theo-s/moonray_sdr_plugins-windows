@@ -7,24 +7,28 @@
 #include "pxr/pxr.h"
 #include "pxr/base/tf/token.h"
 
-#include "pxr/usd/sdr/declare.h"
-#include "pxr/usd/sdr/discoveryPlugin.h"
+#include "../UsdShaderApi.h"
 
 PXR_NAMESPACE_OPEN_SCOPE
 
-class MoonrayDiscoveryPlugin : public SdrDiscoveryPlugin {
+class MoonrayDiscoveryPlugin : public MoonrayUsdShaderApi::DiscoveryPlugin {
 public:
     MoonrayDiscoveryPlugin();
 
     ~MoonrayDiscoveryPlugin() override = default;
 
-    virtual SdrShaderNodeDiscoveryResultVec DiscoverShaderNodes(const Context &context)
-        override;
+#if PXR_VERSION >= 2605
+    MoonrayUsdShaderApi::NodeDiscoveryResultVec DiscoverShaderNodes(
+        const Context& context) override;
+#else
+    MoonrayUsdShaderApi::NodeDiscoveryResultVec DiscoverNodes(
+        const Context& context) override;
+#endif
 
-    virtual const SdrStringVec& GetSearchURIs() const override;
+    const MoonrayUsdShaderApi::StringVec& GetSearchURIs() const override;
 
 private:
-    SdrStringVec _searchPaths;
+    MoonrayUsdShaderApi::StringVec _searchPaths;
 };
 
 PXR_NAMESPACE_CLOSE_SCOPE

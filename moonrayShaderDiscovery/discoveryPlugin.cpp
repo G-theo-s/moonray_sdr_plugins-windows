@@ -13,19 +13,17 @@
 #include "pxr/usd/ar/resolver.h"
 #include "pxr/usd/ar/resolverScopedCache.h"
 
-#include "pxr/usd/sdr/debugCodes.h"
-
 PXR_NAMESPACE_OPEN_SCOPE
 
 TfToken moonrayNodeType("moonrayClass");
 
 namespace {
 
-bool examineFiles(SdrShaderNodeDiscoveryResultVec* foundNodes,
-                  SdrStringSet* foundNames,
-                  const SdrDiscoveryPluginContext* context,
+bool examineFiles(MoonrayUsdShaderApi::NodeDiscoveryResultVec* foundNodes,
+                  MoonrayUsdShaderApi::StringSet* foundNames,
+                  const MoonrayUsdShaderApi::DiscoveryPluginContext* context,
                   const std::string& dirPath,
-                  const SdrStringVec& dirFileNames)
+                  const MoonrayUsdShaderApi::StringVec& dirFileNames)
 {
     for (const std::string& fileName : dirFileNames) {
         std::string extension = TfStringToLower(TfGetExtension(fileName));
@@ -34,15 +32,15 @@ bool examineFiles(SdrShaderNodeDiscoveryResultVec* foundNodes,
             std::string className = TfStringGetBeforeSuffix(fileName, '.');
 
             if (!foundNames->insert(className).second) {
-                 TF_DEBUG(SDR_DISCOVERY).Msg(
+                 TF_DEBUG(MOONRAY_SHADER_DISCOVERY_DEBUG).Msg(
                      "Duplicate moonray class [%s] found at URI [%s], ignoring.",
                      className.c_str(), uri.c_str());
                 continue;
             }
 
             foundNodes->emplace_back(
-                SdrIdentifier(className),          // Identifier
-                SdrVersion().GetAsDefault(),       // Version
+                MoonrayUsdShaderApi::Identifier(className),    // Identifier
+                MoonrayUsdShaderApi::Version().GetAsDefault(), // Version
                 className,                         // Name
                 TfToken(),                         // Family
                 moonrayNodeType,                   // DiscoveryType
@@ -58,7 +56,7 @@ bool examineFiles(SdrShaderNodeDiscoveryResultVec* foundNodes,
 }
 } // namespace {
 
-const SdrStringVec&
+const MoonrayUsdShaderApi::StringVec&
 MoonrayDiscoveryPlugin::GetSearchURIs() const
 {
     return _searchPaths;
@@ -72,11 +70,16 @@ MoonrayDiscoveryPlugin::MoonrayDiscoveryPlugin()
     }
 }
 
-SdrShaderNodeDiscoveryResultVec
+#if PXR_VERSION >= 2605
+MoonrayUsdShaderApi::NodeDiscoveryResultVec
 MoonrayDiscoveryPlugin::DiscoverShaderNodes(const Context& context)
+#else
+MoonrayUsdShaderApi::NodeDiscoveryResultVec
+MoonrayDiscoveryPlugin::DiscoverNodes(const Context& context)
+#endif
 {
-    SdrShaderNodeDiscoveryResultVec foundNodes;
-    SdrStringSet foundNames;
+    MoonrayUsdShaderApi::NodeDiscoveryResultVec foundNodes;
+    MoonrayUsdShaderApi::StringSet foundNames;
     ArResolverScopedCache resolverCache;
 
     for (const std::string& searchPath : _searchPaths) {
@@ -104,6 +107,6 @@ MoonrayDiscoveryPlugin::DiscoverShaderNodes(const Context& context)
     return foundNodes;
 }
 
-SDR_REGISTER_DISCOVERY_PLUGIN(MoonrayDiscoveryPlugin);
+MOONRAY_REGISTER_DISCOVERY_PLUGIN(MoonrayDiscoveryPlugin);
 
 PXR_NAMESPACE_CLOSE_SCOPE

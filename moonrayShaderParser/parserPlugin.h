@@ -7,27 +7,31 @@
 #include "pxr/pxr.h"
 #include "pxr/base/tf/token.h"
 
-#include "pxr/usd/sdr/declare.h"
-#include "pxr/usd/sdr/parserPlugin.h"
+#include "../UsdShaderApi.h"
 
 PXR_NAMESPACE_OPEN_SCOPE
 
-class SdrShaderNode;
-struct SdrShaderNodeDiscoveryResult;
-
-class MoonrayParserPlugin : public SdrParserPlugin {
+class MoonrayParserPlugin : public MoonrayUsdShaderApi::ParserPlugin {
 public:
     MoonrayParserPlugin() = default;
 
     ~MoonrayParserPlugin() override = default;
 
-    SdrShaderNodeUniquePtr ParseShaderNode(
-        const SdrShaderNodeDiscoveryResult &discoveryResult)
-        override;
+#if PXR_VERSION >= 2605
+    MoonrayUsdShaderApi::NodeUniquePtr ParseShaderNode(
+        const MoonrayUsdShaderApi::NodeDiscoveryResult& discoveryResult) override;
+#else
+    MoonrayUsdShaderApi::NodeUniquePtr Parse(
+        const MoonrayUsdShaderApi::NodeDiscoveryResult& discoveryResult) override;
+#endif
 
-    const SdrTokenVec &GetDiscoveryTypes() const override;
+    const MoonrayUsdShaderApi::TokenVec& GetDiscoveryTypes() const override;
 
-    const TfToken &GetSourceType() const override;
+#if PXR_VERSION >= 2605
+    const TfToken& GetShadingSystem() const override;
+#else
+    const TfToken& GetSourceType() const override;
+#endif
 
 };
 
